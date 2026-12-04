@@ -25,7 +25,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        DB::statement('ALTER TABLE reviews DROP CHECK reviews_score_check');
         Schema::dropIfExists('reviews');
     }
 };

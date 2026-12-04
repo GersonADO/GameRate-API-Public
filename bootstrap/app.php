@@ -13,6 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        if (app()->environment('production')) {
+            // Render terminates TLS; trust only the immediate ingress proxy's scheme.
+            // Production HTTP traffic must reach this container through Render.
+            $middleware->trustProxies(
+                at: ['REMOTE_ADDR'],
+                headers: Request::HEADER_X_FORWARDED_PROTO,
+            );
+        }
+
         $middleware->redirectGuestsTo(
             fn (Request $request): ?string => $request->is('api/*') ? null : route('login')
         );
